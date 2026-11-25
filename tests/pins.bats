@@ -45,3 +45,12 @@ setup() { setup_sandbox; }
   [[ "$output" == *"|zsh_custom"* ]]
   [[ "$output" != *"github.com"* ]]
 }
+
+@test "slash in a #branch pin keeps the plugin and theme names" {
+  git -C "$REMOTE/mattmc3/zsh_custom" branch -q feature/x
+  make_fixture_repo fake/mytheme 'mytheme.zsh-theme=PROMPT=x'
+  git -C "$REMOTE/fake/mytheme" branch -q feature/y
+  run run_omz "mattmc3/zsh_custom#feature/x" "" "fake/mytheme#feature/y" \
+    'print -r -- "plugins=$plugins theme=$ZSH_THEME"'
+  [[ "$output" == *"plugins=git zsh_custom theme=mytheme"* ]]
+}

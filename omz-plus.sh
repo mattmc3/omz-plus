@@ -46,8 +46,9 @@ OMZ_PLUS_VERSION=1.2.0
   : ${ZSH_THEME_PLUS:=$ZSH_THEME}
 
   # Reset the Oh-My-Zsh variables to basic values.
-  plugins=(${${${plugins_plus:t}%[#@]*}%.git})
-  ZSH_THEME=${${${ZSH_THEME_PLUS:t}%[#@]*}%.git}
+  # Drop '#ref' before taking the tail, since branch refs can contain '/'
+  plugins=(${${${${plugins_plus%%\#*}:t}%@*}%.git})
+  ZSH_THEME=${${${${ZSH_THEME_PLUS%%\#*}:t}%@*}%.git}
 }
 
 ##? Parse a repo spec into its parts: reply=(repo pinref repo_dir_name)
