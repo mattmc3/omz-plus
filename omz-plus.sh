@@ -215,6 +215,7 @@ function omz_plus_reset {
         if [[ ! -e "$target" || "$target" == "${custdir:A}"* ]]; then
           echo "Removing symlink: $link"
           rm -f -- "$link"
+          break
         fi
       done
     done

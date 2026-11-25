@@ -38,3 +38,11 @@ setup() { setup_sandbox; }
     'omz_plus_reset > /dev/null 2>&1; print "custdir=${+custdir} file=${+file}"'
   [[ "$output" == *"custdir=0 file=0"* ]]
 }
+
+@test "reset reports each removed symlink once" {
+  mkdir -p "$SANDBOX/a" "$SANDBOX/b"
+  run_omz "" "$SANDBOX/a $SANDBOX/b" > /dev/null
+  ln -s "$SANDBOX/a/plugins/ghost" "$ZSH_CUSTOM/plugins/ghost"
+  run run_omz "" "$SANDBOX/a $SANDBOX/b" "" 'omz_plus_reset'
+  [ "$(grep -c 'Removing symlink' <<< "$output")" = "1" ]
+}
