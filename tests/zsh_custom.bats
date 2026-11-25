@@ -58,6 +58,28 @@ setup() { setup_sandbox; }
   [[ "$output" == *"CLEAN"* ]]
 }
 
+@test "links to removed custom files are pruned" {
+  mkdir -p "$SANDBOX/local/plugins/gone"
+  echo '# gone' > "$SANDBOX/local/gone.zsh"
+  echo '# gone' > "$SANDBOX/local/plugins/gone/gone.plugin.zsh"
+  run_omz "" "$SANDBOX/local" > /dev/null
+  rm -rf "$SANDBOX/local/gone.zsh" "$SANDBOX/local/plugins/gone"
+  # broken links outside omz-plus's control are left alone
+  ln -s "$SANDBOX/elsewhere" "$ZSH_CUSTOM/mine.zsh"
+  run_omz "" "$SANDBOX/local" > /dev/null
+  [ ! -L "$ZSH_CUSTOM/gone.zsh" ]
+  [ ! -L "$ZSH_CUSTOM/plugins/gone" ]
+  [ -L "$ZSH_CUSTOM/mine.zsh" ]
+}
+
+@test "links into a repo are pruned when the repo drops the item" {
+  run_omz "" "mattmc3/zsh_custom" > /dev/null
+  [ -L "$ZSH_CUSTOM/plugins/utility" ]
+  rm -rf "$ZSH_CUSTOM/repos/zsh_custom/plugins/utility"
+  run_omz "" "mattmc3/zsh_custom" "" 'omz_plus_setup_zsh_custom' > /dev/null
+  [ ! -L "$ZSH_CUSTOM/plugins/utility" ]
+}
+
 @test "a cache hit runs no external commands" {
   mkdir -p "$SANDBOX/local"
   run_omz "" "$SANDBOX/local" > /dev/null

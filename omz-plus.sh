@@ -139,6 +139,25 @@ function _omz_plus_unlink_denied {
   fi
 }
 
+##? Remove symlinks in $ZSH_CUSTOM whose zsh_custom or repo source is gone.
+function _omz_plus_prune_dead {
+  emulate -L zsh
+  setopt LOCAL_OPTIONS EXTENDED_GLOB
+  zmodload -F zsh/stat b:zstat
+  local link target root
+  local -a roots=($ZSH_CUSTOM/repos ${zsh_custom:#[^/]*/*})
+  # (-@) matches only broken symlinks
+  for link in $ZSH_CUSTOM/{,lib/,plugins/,themes/,functions/,completions/}*(N-@); do
+    zstat -A target +link -- $link || continue
+    for root in $roots; do
+      if [[ $target == $root/* ]]; then
+        rm -f -- $link
+        break
+      fi
+    done
+  done
+}
+
 ##? List collection items that collide with stock Oh-My-Zsh names.
 function omz_plus_shadows {
   emulate -L zsh
@@ -323,6 +342,7 @@ function omz_plus_setup_zsh_custom {
   setopt LOCAL_OPTIONS EXTENDED_GLOB NO_MONITOR
   local lib plugin theme custdir file colname scope
   local -i skipped=0
+  _omz_plus_prune_dead
   for custdir in $zsh_custom; do
     # Resolve git repo entries to their clone location. Absolute paths are
     # local directories; anything else containing a slash is a repo.
