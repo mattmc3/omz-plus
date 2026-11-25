@@ -153,6 +153,17 @@ setup() {
   [[ "$output" == *"plugins/git: $COL (shadows stock"* ]]
 }
 
+@test "top-level theme files follow the theme shadow policy" {
+  echo '# stock' > "$ZSH/themes/other.zsh-theme"
+  echo '# faux' > "$FAUX/other.zsh-theme"
+  echo '# col' > "$COL/other.zsh-theme"
+  run run_omz "" "fake/faux" "" "omz_plus_shadows"
+  [ ! -e "$ZSH_CUSTOM/other.zsh-theme" ]
+  [[ "$output" == *"themes/other.zsh-theme: stock (fake/faux skipped"* ]]
+  run_omz "" "$COL"
+  [ "$(readlink "$ZSH_CUSTOM/other.zsh-theme")" = "$COL/other.zsh-theme" ]
+}
+
 @test "blocked shadow in a later collection lets an earlier copy win" {
   run_omz "" "$COL fake/faux"
   [ "$(readlink "$ZSH_CUSTOM/plugins/git")" = "$COL/plugins/git" ]

@@ -172,7 +172,7 @@ function omz_plus_shadows {
       case $kind in
         plugins) items=($custdir/plugins/*(N)) ;;
         lib)     items=($custdir/lib/*.zsh(N)) ;;
-        themes)  items=($custdir/themes/*.zsh-theme(N)) ;;
+        themes)  items=($custdir/themes/*.zsh-theme(N) $custdir/*.zsh-theme(N)) ;;
       esac
       for item in $items; do
         name=${item:t}
@@ -388,6 +388,16 @@ function omz_plus_setup_zsh_custom {
       fi
       ln -sfn $theme $ZSH_CUSTOM/themes/${theme:t}
     done
+    # OMZ checks $ZSH_CUSTOM/<name>.zsh-theme before themes/
+    for theme in $custdir/*.zsh-theme(N); do
+      if [[ -e $ZSH/themes/${theme:t} ]] \
+        && ! _omz_plus_shadow_allowed $colname $scope themes ${theme:t}; then
+        _omz_plus_unlink_denied $ZSH_CUSTOM/${theme:t} $custdir
+        (( skipped += 1 ))
+        continue
+      fi
+      ln -sfn $theme $ZSH_CUSTOM/${theme:t}
+    done
     for file in $custdir/*.zsh(N); do
       ln -sfn $file $ZSH_CUSTOM/${file:t}
     done
@@ -435,7 +445,7 @@ function omz_plus_setup_zsh_custom {
   local custdir
   local -a custom_items
   for custdir in ${zsh_custom:#[^/]*/*}; do
-    custom_items+=($custdir/*.zsh(N) $custdir/lib/*.zsh(N)
+    custom_items+=($custdir/*.zsh(N) $custdir/*.zsh-theme(N) $custdir/lib/*.zsh(N)
                    $custdir/plugins/*(N) $custdir/themes/*.zsh-theme(N)
                    $custdir/functions/*(N) $custdir/completions/*(N))
   done

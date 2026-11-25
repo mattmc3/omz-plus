@@ -67,6 +67,13 @@ setup() { setup_sandbox; }
   [ "$(readlink "$ZSH_CUSTOM/completions/_myfn")" = "$SANDBOX/local/completions/_myfn" ]
 }
 
+@test "top-level theme files are linked into ZSH_CUSTOM" {
+  mkdir -p "$SANDBOX/local"
+  echo 'PROMPT=x' > "$SANDBOX/local/mytheme.zsh-theme"
+  run_omz "" "$SANDBOX/local" > /dev/null
+  [ "$(readlink "$ZSH_CUSTOM/mytheme.zsh-theme")" = "$SANDBOX/local/mytheme.zsh-theme" ]
+}
+
 @test "links to removed custom files are pruned" {
   mkdir -p "$SANDBOX/local/plugins/gone" "$SANDBOX/local/functions"
   echo '# gone' > "$SANDBOX/local/gone.zsh"
