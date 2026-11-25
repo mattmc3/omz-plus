@@ -31,7 +31,7 @@ OMZ_PLUS_VERSION=1.2.0
   else
     : "${ZSH_CACHE_DIR:=$ZSH/cache}"
   fi
-  mkdir -p "$ZSH_CACHE_DIR/omz-plus"
+  [[ -d "$ZSH_CACHE_DIR/omz-plus" ]] || mkdir -p "$ZSH_CACHE_DIR/omz-plus"
 
   # Warn if $ZSH_CUSTOM is in zsh_custom array, and remove it since it is
   # the symlink and clone target for everything else in the array.
@@ -379,7 +379,17 @@ function omz_plus_setup_zsh_custom {
 
   # Shadow policy zstyles must invalidate the cache too, or config
   # changes would not take effect until the arrays also change.
-  local -a omz_plus_zstyles=(${(f)"$(zstyle -L ':omz-plus:*' 2>/dev/null)"})
+  # zstyle -g instead of $(zstyle -L) keeps a fork off every shell start.
+  local pat style
+  local -a omz_plus_zstyles pats styles vals
+  zstyle -g pats
+  for pat in ${(M)pats:#:omz-plus:*}; do
+    zstyle -g styles $pat
+    for style in $styles; do
+      zstyle -g vals $pat $style
+      omz_plus_zstyles+=("$pat $style ${(j: :)vals}")
+    done
+  done
 
   # Local custom dir contents too, so added or removed items get relinked.
   # Repo dirs only change on 'omz+ update', which relinks on its own.

@@ -57,3 +57,10 @@ setup() { setup_sandbox; }
   [[ "$output" == *"warning"* ]]
   [[ "$output" == *"CLEAN"* ]]
 }
+
+@test "a cache hit runs no external commands" {
+  mkdir -p "$SANDBOX/local"
+  run_omz "" "$SANDBOX/local" > /dev/null
+  run run_omz "" "$SANDBOX/local" "" "" 'PATH='
+  [ -z "$output" ]
+}
