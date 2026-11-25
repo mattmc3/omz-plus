@@ -4,7 +4,7 @@
 
 # If OMZ_PLUS is not defined, use the current script's directory.
 [[ -n "$OMZ_PLUS" ]] || export OMZ_PLUS="${${(%):-%x}:a:h}"
-OMZ_PLUS_VERSION=1.2.0
+OMZ_PLUS_VERSION=1.3.0
 
 # Set variables and configure OMZ PLUS!
 () {
