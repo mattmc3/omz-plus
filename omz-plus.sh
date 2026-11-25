@@ -244,6 +244,8 @@ function omz_plus_reset {
   omz_plus_reset_symlinks "$ZSH_CUSTOM/plugins"
   omz_plus_reset_symlinks "$ZSH_CUSTOM/themes"
   omz_plus_reset_symlinks "$ZSH_CUSTOM/lib"
+  omz_plus_reset_symlinks "$ZSH_CUSTOM/functions"
+  omz_plus_reset_symlinks "$ZSH_CUSTOM/completions"
   omz_plus_reset_symlinks "$ZSH_CUSTOM"
   unfunction omz_plus_reset_symlinks
 
@@ -340,7 +342,8 @@ function omz_plus_clone {
 function omz_plus_setup_zsh_custom {
   emulate -L zsh
   setopt LOCAL_OPTIONS EXTENDED_GLOB NO_MONITOR
-  local lib plugin theme custdir file colname scope
+  local lib plugin theme custdir file colname scope dir
+  local -a files
   local -i skipped=0
   _omz_plus_prune_dead
   for custdir in $zsh_custom; do
@@ -388,6 +391,15 @@ function omz_plus_setup_zsh_custom {
     for file in $custdir/*.zsh(N); do
       ln -sfn $file $ZSH_CUSTOM/${file:t}
     done
+    # OMZ puts these after its stock dirs in fpath, so no shadow policy
+    for dir in functions completions; do
+      files=($custdir/$dir/*(N))
+      (( $#files )) || continue
+      mkdir -p $ZSH_CUSTOM/$dir
+      for file in $files; do
+        ln -sfn $file $ZSH_CUSTOM/$dir/${file:t}
+      done
+    done
   done
   if (( skipped )); then
     echo >&2 "omz-plus: Skipped $skipped stock-colliding item(s) from zsh_custom. Run 'omz+ shadows' to review."
@@ -424,7 +436,8 @@ function omz_plus_setup_zsh_custom {
   local -a custom_items
   for custdir in ${zsh_custom:#[^/]*/*}; do
     custom_items+=($custdir/*.zsh(N) $custdir/lib/*.zsh(N)
-                   $custdir/plugins/*(N) $custdir/themes/*.zsh-theme(N))
+                   $custdir/plugins/*(N) $custdir/themes/*.zsh-theme(N)
+                   $custdir/functions/*(N) $custdir/completions/*(N))
   done
 
   # If the values were the same as a prior run, then we don't need to rerun all the

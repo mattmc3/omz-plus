@@ -39,6 +39,15 @@ setup() { setup_sandbox; }
   [[ "$output" == *"custdir=0 file=0"* ]]
 }
 
+@test "reset removes functions and completions links" {
+  mkdir -p "$SANDBOX/local/functions" "$SANDBOX/local/completions"
+  echo x > "$SANDBOX/local/functions/myfn"
+  echo x > "$SANDBOX/local/completions/_myfn"
+  run_omz "" "$SANDBOX/local" "" 'omz_plus_reset' > /dev/null
+  [ ! -L "$ZSH_CUSTOM/functions/myfn" ]
+  [ ! -L "$ZSH_CUSTOM/completions/_myfn" ]
+}
+
 @test "reset reports each removed symlink once" {
   mkdir -p "$SANDBOX/a" "$SANDBOX/b"
   run_omz "" "$SANDBOX/a $SANDBOX/b" > /dev/null

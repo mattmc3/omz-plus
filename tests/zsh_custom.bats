@@ -58,16 +58,27 @@ setup() { setup_sandbox; }
   [[ "$output" == *"CLEAN"* ]]
 }
 
+@test "custom functions and completions are linked for fpath" {
+  mkdir -p "$SANDBOX/local/functions" "$SANDBOX/local/completions"
+  echo 'echo hi' > "$SANDBOX/local/functions/myfn"
+  echo '#compdef myfn' > "$SANDBOX/local/completions/_myfn"
+  run_omz "" "$SANDBOX/local" > /dev/null
+  [ "$(readlink "$ZSH_CUSTOM/functions/myfn")" = "$SANDBOX/local/functions/myfn" ]
+  [ "$(readlink "$ZSH_CUSTOM/completions/_myfn")" = "$SANDBOX/local/completions/_myfn" ]
+}
+
 @test "links to removed custom files are pruned" {
-  mkdir -p "$SANDBOX/local/plugins/gone"
+  mkdir -p "$SANDBOX/local/plugins/gone" "$SANDBOX/local/functions"
   echo '# gone' > "$SANDBOX/local/gone.zsh"
+  echo '# gone' > "$SANDBOX/local/functions/gonefn"
   echo '# gone' > "$SANDBOX/local/plugins/gone/gone.plugin.zsh"
   run_omz "" "$SANDBOX/local" > /dev/null
-  rm -rf "$SANDBOX/local/gone.zsh" "$SANDBOX/local/plugins/gone"
+  rm -rf "$SANDBOX/local/gone.zsh" "$SANDBOX/local/functions/gonefn" "$SANDBOX/local/plugins/gone"
   # broken links outside omz-plus's control are left alone
   ln -s "$SANDBOX/elsewhere" "$ZSH_CUSTOM/mine.zsh"
   run_omz "" "$SANDBOX/local" > /dev/null
   [ ! -L "$ZSH_CUSTOM/gone.zsh" ]
+  [ ! -L "$ZSH_CUSTOM/functions/gonefn" ]
   [ ! -L "$ZSH_CUSTOM/plugins/gone" ]
   [ -L "$ZSH_CUSTOM/mine.zsh" ]
 }
