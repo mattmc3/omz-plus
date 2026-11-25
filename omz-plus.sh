@@ -299,8 +299,13 @@ function omz_plus_clone {
       # See if there's not a proper init file (custom repos need none).
       if [[ -n "$initfile" && ! -e $initfile ]]; then
         initfiles=($repo_dir/*.{plugin.zsh,zsh-theme,zsh,sh}(N))
-        (( $#initfiles )) || { echo >&2 "No init file found '$repo'."; exit 1 }
-        ln -sf $initfiles[1] $initfile
+        if (( $#initfiles )); then
+          ln -sf $initfiles[1] $initfile
+        # OMZ also accepts a plugin that is just a '_name' completion
+        elif [[ "$repo_type" != "plugins" || ! -e $repo_dir/_${repo:t} ]]; then
+          echo >&2 "No init file found '$repo'."
+          exit 1
+        fi
       fi
       if [[ "$repo_type" == "plugins" ]]; then
         ln -sfn "$repo_dir" "$ZSH_CUSTOM/plugins/${repo:t}"

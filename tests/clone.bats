@@ -23,6 +23,14 @@ setup() { setup_sandbox; }
   [ ! -f "$ZSH_CACHE_DIR/omz-plus/prior.zsh" ]
 }
 
+@test "completion-only plugin repo links without an init file" {
+  make_fixture_repo fake/conly '_conly=#compdef conly'
+  run run_omz "fake/conly"
+  [[ "$output" != *"No init file"* ]]
+  [ -L "$ZSH_CUSTOM/plugins/conly" ]
+  [ -f "$ZSH_CUSTOM/plugins/conly/_conly" ]
+}
+
 @test "clones never prompt for credentials" {
   # Fake git on PATH records the prompt setting, then runs real git
   mkdir -p "$SANDBOX/bin"
