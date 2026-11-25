@@ -164,6 +164,15 @@ of the same name (a plugin, library, theme, top-level `.zsh` file, or a file in
 a different story — see [Shadowing stock Oh-My-Zsh](#shadowing-stock-oh-my-zsh). If
 shadow policy skips a later location's item, an earlier location's copy of it wins.
 
+Files in `functions/` and `completions/` land in `$ZSH_CUSTOM/functions` and
+`$ZSH_CUSTOM/completions`, which Oh-My-Zsh adds to `fpath`. Completions load on their
+own through `compinit`, but Oh-My-Zsh doesn't autoload functions, so declare them
+yourself, eg: in a custom `.zsh` file:
+
+```zsh
+autoload -Uz $ZSH_CUSTOM/functions/*(N-.:t)
+```
+
 ## Shadowing stock Oh-My-Zsh
 
 Oh-My-Zsh prefers `$ZSH_CUSTOM/plugins/<name>` over its own `$ZSH/plugins/<name>`, so
