@@ -22,3 +22,18 @@ setup() { setup_sandbox; }
   run run_omz "mattmc3/no-such-repo-omz-plus-test"
   [ ! -f "$ZSH_CACHE_DIR/omz-plus/prior.zsh" ]
 }
+
+@test "clones never prompt for credentials" {
+  # Fake git on PATH records the prompt setting, then runs real git
+  mkdir -p "$SANDBOX/bin"
+  printf '#!/bin/sh\necho "prompt=${GIT_TERMINAL_PROMPT-unset}" >> "%s"\nexec %s "$@"\n' \
+    "$SANDBOX/git.log" "$(command -v git)" > "$SANDBOX/bin/git"
+  chmod +x "$SANDBOX/bin/git"
+  env -u GIT_TERMINAL_PROMPT PATH="$SANDBOX/bin:$PATH" zsh -f -c "
+    export ZSH='$ZSH' ZSH_CUSTOM='$ZSH_CUSTOM' ZSH_CACHE_DIR='$ZSH_CACHE_DIR'
+    plugins=(mattmc3/zsh_custom@$PIN_SHA); ZSH_THEME=''; zsh_custom=()
+    source '$OMZ_PLUS/omz-plus.sh'
+  " > /dev/null 2>&1
+  [ -s "$SANDBOX/git.log" ]
+  [ -z "$(grep -v 'prompt=0' "$SANDBOX/git.log")" ]
+}

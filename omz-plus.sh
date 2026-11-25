@@ -248,6 +248,8 @@ function omz_plus_clone {
   local plugin repo_dir repo repo_url commitsha initfile
   local -a initfiles=() clone_args=() seen_dirs=()
   local repo_type=$1; shift
+  # A bad repo name must fail, not hang shell startup on a login prompt
+  local -x GIT_TERMINAL_PROMPT=0
   # Ensure required directories exist before cloning/symlinking
   mkdir -p "$ZSH_CUSTOM/repos" "$ZSH_CUSTOM/plugins" "$ZSH_CUSTOM/themes"
   for plugin in $@; do
