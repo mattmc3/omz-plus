@@ -271,6 +271,12 @@ function omz_plus_clone {
   local repo_type=$1; shift
   # A bad repo name must fail, not hang shell startup on a login prompt
   local -x GIT_TERMINAL_PROMPT=0
+  # ssh prompts (host key, passphrase) bypass that, so batch ssh too, unless
+  # the user picked their own ssh command
+  if [[ -n ${(M)@:#(git@|ssh://)*} && -z "$GIT_SSH_COMMAND$GIT_SSH" ]] \
+    && ! git config core.sshCommand >/dev/null; then
+    local -x GIT_SSH_COMMAND="ssh -o BatchMode=yes"
+  fi
   # Ensure required directories exist before cloning/symlinking
   mkdir -p "$ZSH_CUSTOM/repos" "$ZSH_CUSTOM/plugins" "$ZSH_CUSTOM/themes"
   for plugin in $@; do

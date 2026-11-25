@@ -77,3 +77,30 @@ setup() { setup_sandbox; }
   [ -z "$(grep -E 'fatal|No init file' "$SANDBOX/a.log" "$SANDBOX/b.log")" ]
   [ -L "$ZSH_CUSTOM/plugins/zsh_custom" ]
 }
+
+# Fake git that logs GIT_SSH_COMMAND per call; ssh specs map to fixtures.
+spy_ssh() {
+  mkdir -p "$SANDBOX/bin"
+  printf '#!/bin/sh\necho "ssh=${GIT_SSH_COMMAND-unset}" >> "%s"\nexec %s "$@"\n' \
+    "$SANDBOX/git.log" "$(command -v git)" > "$SANDBOX/bin/git"
+  chmod +x "$SANDBOX/bin/git"
+  export PATH="$SANDBOX/bin:$PATH" GIT_CONFIG_COUNT=3
+  export GIT_CONFIG_KEY_2="url.file://$REMOTE/.insteadOf" GIT_CONFIG_VALUE_2="git@github.com:"
+}
+
+@test "ssh clones run ssh in batch mode so they can't prompt" {
+  spy_ssh
+  run_omz "git@github.com:mattmc3/zsh_custom" > /dev/null
+  [ -L "$ZSH_CUSTOM/plugins/zsh_custom" ]
+  grep -q '^ssh=ssh -o BatchMode=yes$' "$SANDBOX/git.log"
+}
+
+@test "ssh batch mode leaves a user's ssh command alone" {
+  spy_ssh
+  GIT_SSH_COMMAND=myssh run_omz "git@github.com:mattmc3/zsh_custom" > /dev/null
+  [ -z "$(grep -v '^ssh=myssh$' "$SANDBOX/git.log")" ]
+  rm -rf "$ZSH_CUSTOM" "$ZSH_CACHE_DIR" "$SANDBOX/git.log"
+  export GIT_CONFIG_COUNT=4 GIT_CONFIG_KEY_3=core.sshCommand GIT_CONFIG_VALUE_3=myssh
+  run_omz "git@github.com:mattmc3/zsh_custom" > /dev/null
+  [ -z "$(grep -v '^ssh=unset$' "$SANDBOX/git.log")" ]
+}
