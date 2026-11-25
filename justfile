@@ -6,8 +6,8 @@ default:
 
 # Run the full test suite (needs network)
 test:
-    bats --jobs 4 tests
+    env -u OMZ_PLUS bats --jobs 4 tests
 
 # Run a single test file, eg: just test-file pins
 test-file name:
-    bats tests/{{name}}.bats
+    env -u OMZ_PLUS bats tests/{{name}}.bats

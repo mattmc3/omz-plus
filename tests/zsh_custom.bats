@@ -42,6 +42,14 @@ setup() { setup_sandbox; }
   [ -L "$ZSH_CUSTOM/plugins/myplugin" ]
 }
 
+@test "new file in local custom dir is linked despite a cache hit" {
+  mkdir -p "$SANDBOX/local"
+  run_omz "" "$SANDBOX/local" > /dev/null
+  echo '# new' > "$SANDBOX/local/new.zsh"
+  run_omz "" "$SANDBOX/local" > /dev/null
+  [ -L "$ZSH_CUSTOM/new.zsh" ]
+}
+
 @test "ZSH_CUSTOM inside zsh_custom warns and is removed" {
   mkdir -p "$SANDBOX/local"
   run run_omz "" "\$ZSH_CUSTOM $SANDBOX/local" "" \

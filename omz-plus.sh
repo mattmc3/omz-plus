@@ -372,12 +372,21 @@ function omz_plus_setup_zsh_custom {
   # Check cache to avoid expensive operations if nothing changed
   local cache_file="$ZSH_CACHE_DIR/omz-plus/prior.zsh"
   local needs_update=0
-  local -a plugins_plus_prior zsh_custom_prior omz_plus_zstyles_prior
+  local -a plugins_plus_prior zsh_custom_prior omz_plus_zstyles_prior custom_items_prior
   local ZSH_THEME_PLUS_PRIOR
 
   # Shadow policy zstyles must invalidate the cache too, or config
   # changes would not take effect until the arrays also change.
   local -a omz_plus_zstyles=(${(f)"$(zstyle -L ':omz-plus:*' 2>/dev/null)"})
+
+  # Local custom dir contents too, so added or removed items get relinked.
+  # Repo dirs only change on 'omz+ update', which relinks on its own.
+  local custdir
+  local -a custom_items
+  for custdir in ${zsh_custom:#[^/]*/*}; do
+    custom_items+=($custdir/*.zsh(N) $custdir/lib/*.zsh(N)
+                   $custdir/plugins/*(N) $custdir/themes/*.zsh-theme(N))
+  done
 
   # If the values were the same as a prior run, then we don't need to rerun all the
   # expensive bits.
@@ -386,7 +395,8 @@ function omz_plus_setup_zsh_custom {
     if [[ "${(j: :)plugins_plus_prior}" != "${(j: :)plugins_plus}" ]] \
       || [[ "$ZSH_THEME_PLUS_PRIOR" != "$ZSH_THEME_PLUS" ]] \
       || [[ "${(j: :)zsh_custom_prior}" != "${(j: :)zsh_custom}" ]] \
-      || [[ "${(F)omz_plus_zstyles_prior}" != "${(F)omz_plus_zstyles}" ]]; then
+      || [[ "${(F)omz_plus_zstyles_prior}" != "${(F)omz_plus_zstyles}" ]] \
+      || [[ "${(F)custom_items_prior}" != "${(F)custom_items}" ]]; then
       needs_update=1
     fi
   else
@@ -424,6 +434,7 @@ plugins_plus_prior=(${(q-)plugins_plus[@]})
 ZSH_THEME_PLUS_PRIOR=${(q-)ZSH_THEME_PLUS}
 zsh_custom_prior=(${(q-)zsh_custom[@]})
 omz_plus_zstyles_prior=(${(q-)omz_plus_zstyles[@]})
+custom_items_prior=(${(q-)custom_items[@]})
 EOF
   fi
 }
