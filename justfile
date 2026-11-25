@@ -4,7 +4,7 @@
 default:
     @just --list
 
-# Run the full test suite (needs network)
+# Run the full test suite (e2e tests need network)
 test:
     env -u OMZ_PLUS bats --jobs 4 tests
 
