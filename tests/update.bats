@@ -44,3 +44,17 @@ setup() { setup_sandbox; }
   "
   [[ "$output" != *"Restart your shell"* ]]
 }
+
+@test "update relinks files added to a local custom dir" {
+  make_omz_copy
+  mkdir -p "$SANDBOX/local"
+  zsh -f -c "
+    export ZSH='$ZSH' ZSH_CUSTOM='$ZSH_CUSTOM' ZSH_CACHE_DIR='$ZSH_CACHE_DIR'
+    export OMZ_PLUS='$SANDBOX/omz-src' GIT_TERMINAL_PROMPT=0
+    plugins=(git); ZSH_THEME=''; zsh_custom=('$SANDBOX/local')
+    source \"\$OMZ_PLUS/omz-plus.sh\"
+    echo x > '$SANDBOX/local/new.zsh'
+    omz_plus_update
+  " > /dev/null
+  [ -L "$ZSH_CUSTOM/new.zsh" ]
+}

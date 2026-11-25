@@ -54,3 +54,9 @@ setup() { setup_sandbox; }
     'print -r -- "plugins=$plugins theme=$ZSH_THEME"'
   [[ "$output" == *"plugins=git zsh_custom theme=mytheme"* ]]
 }
+
+@test "pins are stripped from the names in \$plugins" {
+  make_fixture_repo fake/other
+  run run_omz "fake/other@$PIN_SHA mattmc3/zsh_custom#main" "" "" 'print -r -- "plugins=$plugins"'
+  [[ "$output" == *"plugins=git other zsh_custom"* ]]
+}

@@ -152,3 +152,8 @@ setup() {
   [[ "$output" == *"plugins/git: stock"*"zstyle ':omz-plus:custom:fake/faux:plugins:git' shadow yes"* ]]
   [[ "$output" == *"plugins/git: $COL (shadows stock"* ]]
 }
+
+@test "blocked shadow in a later collection lets an earlier copy win" {
+  run_omz "" "$COL fake/faux"
+  [ "$(readlink "$ZSH_CUSTOM/plugins/git")" = "$COL/plugins/git" ]
+}

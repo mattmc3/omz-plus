@@ -31,6 +31,26 @@ setup() { setup_sandbox; }
   [ -f "$ZSH_CUSTOM/plugins/conly/_conly" ]
 }
 
+@test "theme repo links its theme and ZSH_THEME gets the bare name" {
+  make_fixture_repo fake/gtheme 'gtheme.zsh-theme=PROMPT=x'
+  run run_omz "" "" "fake/gtheme" 'print -r -- "theme=$ZSH_THEME"'
+  [ "$(readlink "$ZSH_CUSTOM/themes/gtheme.zsh-theme")" = "$ZSH_CUSTOM/repos/gtheme/gtheme.zsh-theme" ]
+  [[ "$output" == *"theme=gtheme"* ]]
+}
+
+@test "theme repo without a .zsh-theme falls back to another init file" {
+  make_fixture_repo fake/pure 'pure.zsh=PROMPT=x'
+  run_omz "" "" "fake/pure" > /dev/null
+  [ "$(readlink "$ZSH_CUSTOM/repos/pure/pure.zsh-theme")" = "$ZSH_CUSTOM/repos/pure/pure.zsh" ]
+  [ -e "$ZSH_CUSTOM/themes/pure.zsh-theme" ]
+}
+
+@test "plugin repo without <name>.plugin.zsh falls back to another init file" {
+  make_fixture_repo fake/zsh-foo 'foo.plugin.zsh=FOO=1'
+  run_omz "fake/zsh-foo" > /dev/null
+  [ "$(readlink "$ZSH_CUSTOM/plugins/zsh-foo/zsh-foo.plugin.zsh")" = "$ZSH_CUSTOM/repos/zsh-foo/foo.plugin.zsh" ]
+}
+
 @test "clones never prompt for credentials" {
   # Fake git on PATH records the prompt setting, then runs real git
   mkdir -p "$SANDBOX/bin"
