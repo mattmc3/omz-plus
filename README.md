@@ -177,6 +177,9 @@ per-collection policy:
     libraries, and themes are skipped, and stock wins. A third-party collection can't
     swap out `git` behind your back.
 
+Shadow policy prevents name collisions, not untrusted code: a collection's top-level
+`.zsh` files always run, so only add repos you trust, and pin them.
+
 Configure the policy with a single `shadow` zstyle, set before sourcing
 `omz-plus.sh`. The context is `:omz-plus:custom:<repo>:<kind>:<item>`, where
 `<kind>` is `plugins`, `lib`, or `themes`:
