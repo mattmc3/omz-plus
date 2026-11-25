@@ -424,31 +424,41 @@ function omz_plus_setup_zsh_custom {
   fi
 
   if (( needs_update )); then
-    # Clone and setup $ZSH_CUSTOM for repo plugins
-    omz_plus_clone plugins ${plugins_plus[@]}
-    omz_plus_clone themes $ZSH_THEME_PLUS
-    omz_plus_clone custom ${(M)zsh_custom[@]:#[^/]*/*}
+    # Lock so shells starting together don't clone into the same dir.
+    local lockfd
+    zmodload -F zsh/system b:zsystem
+    # flock won't create its file
+    : >> "$ZSH_CACHE_DIR/omz-plus/lock"
+    zsystem flock -t 120 -f lockfd "$ZSH_CACHE_DIR/omz-plus/lock" 2>/dev/null
+    {
+      # Clone and setup $ZSH_CUSTOM for repo plugins
+      omz_plus_clone plugins ${plugins_plus[@]}
+      omz_plus_clone themes $ZSH_THEME_PLUS
+      omz_plus_clone custom ${(M)zsh_custom[@]:#[^/]*/*}
 
-    # Symlink plugins from multiple custom locations into $ZSH_CUSTOM
-    omz_plus_setup_zsh_custom
+      # Symlink plugins from multiple custom locations into $ZSH_CUSTOM
+      omz_plus_setup_zsh_custom
 
-    # Skip caching if any repo failed to clone so the next start retries.
-    local plugin cache_ok=1
-    for plugin in ${plugins_plus[@]} $ZSH_THEME_PLUS ${(M)zsh_custom[@]:#[^/]*/*}; do
-      [[ "$plugin" == */* ]] || continue
-      _omz_plus_parse_repo "$plugin"
-      [[ -d "$ZSH_CUSTOM/repos/$reply[3]" ]] || cache_ok=0
-    done
-    (( cache_ok )) || return
+      # Skip caching if any repo failed to clone so the next start retries.
+      local plugin cache_ok=1
+      for plugin in ${plugins_plus[@]} $ZSH_THEME_PLUS ${(M)zsh_custom[@]:#[^/]*/*}; do
+        [[ "$plugin" == */* ]] || continue
+        _omz_plus_parse_repo "$plugin"
+        [[ -d "$ZSH_CUSTOM/repos/$reply[3]" ]] || cache_ok=0
+      done
+      (( cache_ok )) || return
 
-    # Save cache
-    mkdir -p "${cache_file:h}"
-    cat > "$cache_file" <<EOF
+      # Save cache
+      mkdir -p "${cache_file:h}"
+      cat > "$cache_file" <<EOF
 plugins_plus_prior=(${(q-)plugins_plus[@]})
 ZSH_THEME_PLUS_PRIOR=${(q-)ZSH_THEME_PLUS}
 zsh_custom_prior=(${(q-)zsh_custom[@]})
 omz_plus_zstyles_prior=(${(q-)omz_plus_zstyles[@]})
 custom_items_prior=(${(q-)custom_items[@]})
 EOF
+    } always {
+      [[ -n "$lockfd" ]] && zsystem flock -u $lockfd
+    }
   fi
 }

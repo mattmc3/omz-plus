@@ -37,3 +37,15 @@ setup() { setup_sandbox; }
   [ -s "$SANDBOX/git.log" ]
   [ -z "$(grep -v 'prompt=0' "$SANDBOX/git.log")" ]
 }
+
+@test "concurrent first starts don't race on the same clone" {
+  # Slow git clone widens the race window
+  mkdir -p "$SANDBOX/bin"
+  printf '#!/bin/sh\n[ "$1" = clone ] && sleep 1\nexec %s "$@"\n' "$(command -v git)" > "$SANDBOX/bin/git"
+  chmod +x "$SANDBOX/bin/git"
+  PATH="$SANDBOX/bin:$PATH" run_omz "mattmc3/zsh_custom" > "$SANDBOX/a.log" &
+  PATH="$SANDBOX/bin:$PATH" run_omz "mattmc3/zsh_custom" > "$SANDBOX/b.log"
+  wait
+  [ -z "$(grep -E 'fatal|No init file' "$SANDBOX/a.log" "$SANDBOX/b.log")" ]
+  [ -L "$ZSH_CUSTOM/plugins/zsh_custom" ]
+}
