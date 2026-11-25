@@ -157,10 +157,12 @@ singular `ZSH_CUSTOM` directory, so you typically only want to set one or the ot
 `zsh_custom` array. If you do, _OMZ Plus!_ will warn you and remove it! _OMZ Plus!_
 uses `ZSH_CUSTOM` as a symlink and git clone target, so beware!
 
-Also note that the plugins and themes in `zsh_custom` locations override each other,
-meaning that if a plugin, library, or theme of the same name is defined in multiple
-custom places, the last one wins. Overriding _stock_ Oh-My-Zsh plugins is a different
-story — see [Shadowing stock Oh-My-Zsh](#shadowing-stock-oh-my-zsh).
+The `zsh_custom` locations layer on top of each other in array order. Items from
+all locations are merged into `ZSH_CUSTOM`, and when two locations have an item
+of the same name (a plugin, library, theme, top-level `.zsh` file, or a file in
+`functions/` or `completions/`), the last one wins. Overriding _stock_ Oh-My-Zsh is
+a different story — see [Shadowing stock Oh-My-Zsh](#shadowing-stock-oh-my-zsh). If
+shadow policy skips a later location's item, an earlier location's copy of it wins.
 
 ## Shadowing stock Oh-My-Zsh
 
@@ -233,8 +235,8 @@ git-hosted collection overriding stock plugins, opt back in with
 
 ## How it all works
 
-_OMZ Plus!_ will clone your plugins and themes to `$ZSH/custom/repos`, and symlink them
-into `$ZSH/custom/plugins` and `$ZSH/custom/themes`. Pinned repos embed the short SHA
+_OMZ Plus!_ will clone your plugins and themes to `$ZSH_CUSTOM/repos`, and symlink them
+into `$ZSH_CUSTOM/plugins` and `$ZSH_CUSTOM/themes`. Pinned repos embed the short SHA
 in their directory name (eg: `zsh-autosuggestions@85919cd`), so changing or removing
 a pin simply clones fresh rather than mutating an existing checkout. Repos are cloned
 by name, so two repos from different owners sharing a name (eg: `alice/tool` and
@@ -249,6 +251,12 @@ Additionally, `$zsh_custom` will symlink your plugins and themes to the singular
 to use both—use `$ZSH_CUSTOM` for only one location, and `$zsh_custom` if you
 use multiple locations.
 
+_OMZ Plus!_ caches its state in `$ZSH_CACHE_DIR/omz-plus`, so it only clones and
+relinks when your config or a local custom directory changes. If you don't set
+`ZSH_CACHE_DIR` and `XDG_CACHE_HOME` is set, `ZSH_CACHE_DIR` becomes
+`$XDG_CACHE_HOME/oh-my-zsh` (see [XDG base directories][xdg_basedirs]), and
+Oh-My-Zsh uses that location too.
+
 ## References
 
 -   [#11095 - Multiple ZSH_CUSTOM directories](https://github.com/ohmyzsh/ohmyzsh/issues/11095)
@@ -259,14 +267,16 @@ use multiple locations.
 
 ## Testing
 
-Tests use [bats](https://github.com/bats-core/bats-core) (`brew install bats-core`)
-and clone small repos from GitHub, so they need network access:
+Tests use [bats](https://github.com/bats-core/bats-core) (`brew install bats-core`).
+GitHub URLs are redirected to local fixture repos, so only the end-to-end tests need
+network access, to clone Oh-My-Zsh; they skip when offline.
 
 ```zsh
-bats tests
-# ...or with just:
 just test
 ```
+
+`just test` ignores an exported `OMZ_PLUS`. If you run `bats tests` directly, unset it
+first, or the tests run against that copy instead of this checkout.
 
 ## Misc
 
