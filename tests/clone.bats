@@ -18,6 +18,26 @@ setup() { setup_sandbox; }
   [ -d "$ZSH_CUSTOM/repos/zsh_custom/.git" ]
 }
 
+@test "switching a spec to a fork with the same name clones the fork" {
+  make_fixture_repo foo/bar 'bar.plugin.zsh=# upstream'
+  make_fixture_repo baz/bar 'bar.plugin.zsh=# fork'
+  run run_omz "foo/bar"
+  [ "$(cat "$ZSH_CUSTOM/repos/bar/bar.plugin.zsh")" = "# upstream" ]
+  run run_omz "baz/bar"
+  [ "$(git -C "$ZSH_CUSTOM/repos/bar" config --get remote.origin.url)" = "https://github.com/baz/bar" ]
+  [ "$(cat "$ZSH_CUSTOM/repos/bar/bar.plugin.zsh")" = "# fork" ]
+}
+
+@test "a clone that matches its spec is not cloned again" {
+  make_fixture_repo foo/bar 'bar.plugin.zsh=# upstream'
+  run run_omz "foo/bar"
+  rm -f "$ZSH_CACHE_DIR/omz-plus/prior.zsh"
+  # Same repo, spelled as a full URL with .git.
+  run run_omz "https://github.com/foo/bar.git"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Cloning"* ]]
+}
+
 @test "failed clone skips the cache so the next start retries" {
   run run_omz "mattmc3/no-such-repo-omz-plus-test"
   [ ! -f "$ZSH_CACHE_DIR/omz-plus/prior.zsh" ]

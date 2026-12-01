@@ -266,7 +266,7 @@ function omz_plus_reset {
 function omz_plus_clone {
   emulate -L zsh
   setopt LOCAL_OPTIONS EXTENDED_GLOB NO_MONITOR
-  local plugin repo_dir repo repo_url commitsha initfile
+  local plugin repo_dir repo repo_url commitsha initfile origin
   local -a initfiles=() clone_args=() seen_dirs=()
   local repo_type=$1; shift
   # A bad repo name must fail, not hang shell startup on a login prompt
@@ -308,6 +308,11 @@ function omz_plus_clone {
       initfile=
     fi
     {
+      # A clone of another remote (eg: the spec now names a fork) is replaced, not reused.
+      if [[ -d $repo_dir ]]; then
+        origin=$(git -C $repo_dir config --get remote.origin.url)
+        [[ -n "$origin" && "${origin%.git}" != "${repo_url%.git}" ]] && rm -rf -- $repo_dir
+      fi
       if [[ ! -d $repo_dir ]]; then
         echo "Cloning $repo..."
         git clone "${clone_args[@]}" $repo_url $repo_dir
