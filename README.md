@@ -75,6 +75,16 @@ source $ZSH/oh-my-zsh.sh
 # ...remaining oh-my-zsh configuration...
 ```
 
+If you already cloned plugins into `$ZSH_CUSTOM/plugins` yourself, remove those
+clones when you switch them to repo syntax. _OMZ Plus!_ links each repo plugin at
+`$ZSH_CUSTOM/plugins/<name>`, and an existing directory there is left in place, so
+Oh-My-Zsh would keep loading your old copy:
+
+```zsh
+# eg: after changing zsh-autosuggestions to zsh-users/zsh-autosuggestions in plugins
+rm -rf $ZSH_CUSTOM/plugins/zsh-autosuggestions
+```
+
 To update, run `omz+ update`, which will get the latest version of all plugins
 (unless pinned).
 
